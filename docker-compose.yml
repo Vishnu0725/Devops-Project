@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ecotrace
+      MYSQL_USER: ecotrace_user
+      MYSQL_PASSWORD: ecotrace_password
+      MYSQL_ROOT_PASSWORD: root_demo_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_demo_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret}
+      DATABASE_URL: mysql+pymysql://ecotrace_user:ecotrace_password@db:3306/ecotrace
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  mysql_data:
